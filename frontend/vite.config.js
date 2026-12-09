@@ -1,3 +1,4 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { createLogger, defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
@@ -56,16 +57,26 @@ function backendDiscoveryPlugin() {
   };
 }
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ command }) => {
   const logger = createLogger(process.env.LOG_LEVEL || 'info');
   const isVitest = process.env.VITEST === 'true';
-  const backendUrl = isVitest
-    ? (process.env.VITE_API_BASE || 'http://localhost')
-    : await discoverBackend(logger);
+  // Kit sync also loads the Vite config without a running backend.
+  const backendUrl = command === 'serve' && !isVitest
+    ? await discoverBackend(logger)
+    : process.env.VITE_API_BASE;
   
   return {
     plugins: [
-      sveltekit(),
+      sveltekit({
+        alias: { '$lib': 'src/lib' },
+        // Use static adapter with SPA fallback for packaging
+        adapter: adapter({
+          pages: 'build',
+          assets: 'build',
+          fallback: 'index.html',
+          strict: false
+        })
+      }),
       viteStaticCopy({
         targets: [
           {
@@ -77,13 +88,13 @@ export default defineConfig(async () => {
       ...(isVitest ? [] : [backendDiscoveryPlugin()])
     ],
     server: {
-      proxy: {
+      proxy: backendUrl ? {
         '/api': {
           target: backendUrl,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, '')
         }
-      }
+      } : undefined
     },
     assetsInclude: ['**/*.efkefc'],
     test: {
