@@ -278,12 +278,14 @@ const musicModules = Object.entries(
     () =>
       import.meta.glob('../assets/music/**/*.{mp3,ogg,wav}', {
         eager: true,
-        as: 'url'
+        import: 'default',
+        query: '?url'
       }),
     glob =>
       glob('../assets/music/**/*.{mp3,ogg,wav}', {
         eager: true,
-        as: 'url'
+        import: 'default',
+        query: '?url'
       })
   )
 ).reduce((acc, [path, url]) => {
@@ -296,12 +298,14 @@ const sfxModules = Object.entries(
     () =>
       import.meta.glob('../assets/sfx/**/*.{mp3,ogg,wav}', {
         eager: true,
-        as: 'url'
+        import: 'default',
+        query: '?url'
       }),
     glob =>
       glob('../assets/sfx/**/*.{mp3,ogg,wav}', {
         eager: true,
-        as: 'url'
+        import: 'default',
+        query: '?url'
       })
   )
 ).reduce((acc, [path, url]) => {
